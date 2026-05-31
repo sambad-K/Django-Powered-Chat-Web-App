@@ -12,7 +12,9 @@ from google.oauth2 import id_token
 from google.auth.transport import requests
 
 from .serializers import UserSerializer
-
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
 
 class Register(APIView):
     permission_classes = [AllowAny]
@@ -127,16 +129,66 @@ class FriendRequestViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
     queryset = FriendRequest.objects.all()
     serializer_class = FriendRequestSerializer
+    def get_queryset(self):
+        user=self.request.user
+        return FriendRequest.objects.filter(receiver=user) 
+    def perform_create(self, serializer):
+        serializer.save(sender=self.request.user)
 class FriendShipmodelViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
     queryset = FriendShipmodel.objects.all()
     serializer_class = FriendShipmodelSerializer
+    def get_queryset(self):
+        user=self.request.user
+        return FriendShipmodel.objects.filter(user1=user) | FriendShipmodel.objects.filter(user2=user)
 class ConversationViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
     queryset = Conversation.objects.all()
     serializer_class = ConversationSerializer
+    def get_queryset(self):
+        user=self.request.user
+        return Conversation.objects.filter(participants=user)
+    def perform_create(self, serializer):
+        conversation=serializer.save()
+        conversation.participants.add(self.request.user)
 class MessageViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
     queryset = Message.objects.all()
     serializer_class = MessageSerializer
+    def get_queryset(self):
+        user=self.request.user
+        return Message.objects.filter(user=self.request.user)
+    def perform_create(self, serializer):
+        serializer.save(sender=self.request.user)
 
+from django.db.models import Q
+from .serializers import SearchSerializer, UserSerializer
+class Search(APIView):
+    permission_classes = [IsAuthenticated]
+    def get(self, request):
+        serializer = SearchSerializer(data=request.query_params)
+
+        if serializer.is_valid():
+
+            q=serializer.validated_data.get("q")
+            results = User.objects.filter(
+                Q(username__icontains=q) | Q(email__icontains=q)
+            )
+            result_serializer = UserSerializer(results, many=True)
+            return Response({"results": result_serializer.data})
+
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    def post(self,request):
+        serializer=SearchSerializer(data=request.data)
+        if serializer.is_valid():
+            q=serializer.validated_data.get("q")
+            result=User.objects.filter(
+                Q(username__icontains=q) | Q(email__icontains=q)
+            )
+            if result.sent_requests.status=="pending":
+                status=result.sent_requests.status="accepted"
+            if result.received_requests.status=="accepted":
+                status=result.received_requests.status="accepted"
+            return Response({"message":"Friend request status updated successfully!"})
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    

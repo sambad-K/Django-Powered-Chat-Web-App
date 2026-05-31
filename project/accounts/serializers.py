@@ -7,11 +7,11 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["username", "email", "password"]
+        fields = ["id", "username", "email", "password"]
 
-        extra_kwargs = {
-            "password": {"write_only": True}
-        }
+        read_only_fields = ["id"]
+        write_only_fields = ["password"]
+        
 
     def create(self, validated_data):
 
@@ -25,7 +25,6 @@ class UserSerializer(serializers.ModelSerializer):
 class FriendRequestSerializer(serializers.ModelSerializer):
     sender=PrimaryKeyRelatedField(queryset=User.objects.all())
     receiver=PrimaryKeyRelatedField(queryset=User.objects.all())
-
     class Meta:
         model = FriendRequest
         fields = ["sender", "receiver", "status", "sent_at"]
@@ -43,3 +42,13 @@ class ConversationSerializer(serializers.ModelSerializer):
         model = Conversation
         fields = ["participants", "created_at"]
         read_only_fields = ["created_at"]
+class MessageSerializer(serializers.ModelSerializer):
+    sender=PrimaryKeyRelatedField(queryset=User.objects.all())
+    conversation=PrimaryKeyRelatedField(queryset=Conversation.objects.all())
+
+    class Meta:
+        model = Message
+        fields = ["conversation", "sender", "content", "timestamp"]
+        read_only_fields = ["timestamp"]
+class SearchSerializer(serializers.Serializer):
+    q = serializers.CharField(required=True, allow_blank=False)

@@ -1,8 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import User
 class FriendRequest(models.Model):
-    sender=models.ForeignKey(User,on_delete=models.CASCADE)
-    receiver=models.ForeignKey(User,on_delete=models.CASCADE)
+    sender=models.ForeignKey(User,on_delete=models.CASCADE,related_name="sent_requests")
+    receiver=models.ForeignKey(User,on_delete=models.CASCADE,related_name="received_requests")
     status=models.CharField(max_length=20,
                             choices=[
                                 ("pending","Pending"),
@@ -21,3 +21,5 @@ class Message(models.Model):
     sender=models.ForeignKey(User,on_delete=models.CASCADE)
     content=models.TextField()
     timestamp=models.DateTimeField(auto_now_add=True)
+class Search(models.Model):
+    q=models.CharField(max_length=255)
