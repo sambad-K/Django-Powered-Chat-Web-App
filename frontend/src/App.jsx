@@ -670,7 +670,18 @@ function App() {
           </div>
         )}
       </div>
-      <ToastContainer position="top-right" autoClose={4000} hideProgressBar={false} newestOnTop closeOnClick pauseOnHover draggable theme="colored" />
+      <ToastContainer
+        position="top-right"
+        autoClose={4000}
+        hideProgressBar={false}
+        newestOnTop
+        closeOnClick
+        pauseOnHover
+        draggable
+        theme="colored"
+        toastClassName="rounded-3xl border border-slate-200 bg-white text-slate-900 shadow-xl dark:border-slate-800 dark:bg-slate-950 dark:text-slate-100"
+        bodyClassName="font-semibold"
+      />
       <footer className="mx-auto mt-6 max-w-6xl text-center text-sm text-slate-500 dark:text-slate-400">Powered by Vite React and Tailwind CDN • Backend endpoints: /token/, /api/register/, /api/logout/, /api/google/, /api/search/, /api/conversations/, /api/messages/, /api/friend-requests/, /api/friendships/</footer>
     </div>
   );
